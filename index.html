@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Impostor Word Game</title>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<style>
+body{
+font-family: Arial;
+background:#121212;
+color:white;
+text-align:center;
+}
+
+#game{
+display:none;
+}
+
+input{
+padding:8px;
+margin:5px;
+}
+
+button{
+padding:10px 16px;
+margin:5px;
+cursor:pointer;
+}
+
+ul{
+list-style:none;
+padding:0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Impostor Word Game</h1>
+
+<div id="join">
+<input id="name" placeholder="Your name">
+<input id="room" placeholder="Room code">
+<br>
+<button onclick="joinRoom()">Join Game</button>
+</div>
+
+<div id="game">
+
+<h2 id="roomTitle"></h2>
+
+<p id="role"></p>
+
+<input id="clueInput" placeholder="Enter clue">
+<button onclick="sendClue()">Send Clue</button>
+
+<h3>Clues</h3>
+<ul id="clues"></ul>
+
+<h3>Players</h3>
+<ul id="players"></ul>
+
+</div>
+
+<script>
+
+const socket = io()
+
+function joinRoom(){
+
+const name=document.getElementById("name").value
+const room=document.getElementById("room").value
+
+socket.emit("join",{name,room})
+
+document.getElementById("join").style.display="none"
+document.getElementById("game").style.display="block"
+document.getElementById("roomTitle").innerText="Room: "+room
+}
+
+socket.on("players",players=>{
+
+const list=document.getElementById("players")
+list.innerHTML=""
+
+players.forEach(p=>{
+const li=document.createElement("li")
+li.innerText=p
+list.appendChild(li)
+})
+
+})
+
+socket.on("role",word=>{
+
+if(word)
+document.getElementById("role").innerText="Your word: "+word
+else
+document.getElementById("role").innerText="You are the IMPOSTOR"
+
+})
+
+function sendClue(){
+
+const clue=document.getElementById("clueInput").value
+
+socket.emit("clue",clue)
+
+document.getElementById("clueInput").value=""
+
+}
+
+socket.on("clue",data=>{
+
+const li=document.createElement("li")
+li.innerText=data
+
+document.getElementById("clues").appendChild(li)
+
+})
+
+</script>
+
+</body>
+</html>
